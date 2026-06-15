@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雲端智慧記帳系統 - 業界標準多頁面版</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           🎨 集中化、精簡化全域與組件樣式表 (Clean CSS Structure)
+           ========================================================================== */
+        
+        /* 1. 虛擬路由器核心：非 active 狀態的分頁組件在 DOM 中徹底隱藏 */
+        .page-view { 
+            display: none; 
+        }
+        .page-view.active { 
+            display: block; 
+        }
+
+        /* 2. 認證模組佈局 (登入 & 註冊分頁獨立置中卡片) */
+        .auth-card { 
+            max-width: 420px; 
+            margin: 70px auto 0; 
+        }
+        .auth-card .card {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .auth-card .card-header {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .auth-card .btn-submit {
+            font-weight: bold;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        /* 3. 記帳業務模組佈局 (列表主頁 & 新增表單頁) */
+        .app-container {
+            margin-top: 1.5rem;
+        }
+        .table-container { 
+            background: #fff; 
+            border: none;
+            border-radius: 8px; 
+            overflow: hidden; 
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .form-create-card {
+            max-width: 550px; 
+            margin: 30px auto 0;
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .form-create-card .card-header {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        /* 4. 通用客製化元件樣式簡化 */
+        .nav-btn-logout {
+            font-weight: bold;
+        }
+        .input-label {
+            font-weight: bold;
+        }
+        .link-switch {
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .btn-form-action {
+            width: 50%;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" onclick="navigateTo('accounts')">💰 雲端智慧記帳系統</a>
+            <div id="navUserInfo" class="d-flex align-items-center text-light d-none">
+                <span class="me-3">👤 歡迎回來，<strong id="currentUsername" class="text-warning"></strong></span>
+                <button class="btn btn-outline-danger btn-sm nav-btn-logout" onclick="handleLogout()">安全登出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container app-container">
+        
+        <div id="page-login" class="page-view auth-card">
+            <div class="card">
+                <div class="card-header bg-primary text-white h5">🔐 會員登入系統</div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">帳號 (Username)</label>
+                        <input type="text" id="loginUser" class="form-control" placeholder="請輸入帳號" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">密碼 (Password)</label>
+                        <input type="password" id="loginPwd" class="form-control" placeholder="請輸入密碼" required>
+                    </div>
+                    <button class="btn btn-primary btn-submit" onclick="handleLogin()">安全登入</button>
+                    <hr class="my-3">
+                    <div class="text-center">
+                        <a href="#" class="text-success link-switch" onclick="navigateTo('register')">💡 還沒有帳戶？立即註冊 ➡️</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-register" class="page-view auth-card">
+            <div class="card">
+                <div class="card-header bg-success text-white h5">📝 建立新帳戶</div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">設定使用者帳號</label>
+                        <input type="text" id="regUser" class="form-control" placeholder="建議使用英文或數字" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">電子郵件 (Email)</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="example@mail.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">設定安全密碼</label>
+                        <input type="password" id="regPwd" class="form-control" placeholder="請輸入密碼" required>
+                    </div>
+                    <button class="btn btn-success btn-submit" onclick="handleRegister()">確認註冊，前往登入</button>
+                    <hr class="my-3">
+                    <div class="text-center">
+                        <a href="#" class="text-primary link-switch" onclick="navigateTo('login')">⬅️ 已有帳戶？返回登入閘門</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-accounts" class="page-view">
+            <div class="card table-container">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 fw-bold">📊 我的歷史專屬帳目明細</h5>
+                    <button class="btn btn-light btn-sm fw-bold text-primary px-3 shadow-sm" onclick="navigateTo('accounts-create')">＋ 新增一筆帳目</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-4">消費項目</th>
+                                <th>消費日期</th>
+                                <th>款項性質</th>
+                                <th>金額</th>
+                                <th class="text-center pe-4">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-accounts-create" class="page-view form-create-card">
+            <div class="card">
+                <div class="card-header bg-dark text-white h5">📅 記錄一筆新收支</div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label input-label">項目名稱</label>
+                        <input type="text" id="itemTitle" class="form-control" required placeholder="例如：美式咖啡、發放薪資">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label input-label">消費日期</label>
+                        <input type="date" id="itemTime" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label input-label">款項性質</label>
+                        <select id="itemType" class="form-select">
+                            <option value="-1">支出 (-)</option>
+                            <option value="1">收入 (+)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label input-label">款項金額</label>
+                        <input type="number" id="itemAmount" class="form-control" min="0" required placeholder="請輸入新台幣金額">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label input-label">備註說明</label>
+                        <textarea id="itemRemarks" class="form-control" rows="3" placeholder="其他補充說明（選填）"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-outline-secondary btn-form-action" onclick="navigateTo('accounts')">取消返回</button>
+                        <button class="btn btn-dark btn-form-action" onclick="handleCreateRecord()">確認儲存 API 寫入</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. 前端虛擬路由器 (DOM View Toggle Router)
+        function navigateTo(pageId) {
+            // 第一步：清空所有 active 標籤，隱藏所有畫面
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+            
+            // 第二步：精準顯示目標分頁
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) targetPage.classList.add('active');
+
+            // 第三步：路由生命週期（Lifecycle Hooks）
+            if (pageId === 'accounts') {
+                fetchAccountRecords(); // 切換回列表，重載後端最新數據
+            }
+            if (pageId === 'accounts-create') {
+                document.getElementById('itemTime').value = new Date().toISOString().split('T')[0]; // 自動初始化為今日日期
+            }
+        }
+
+        // 2. 門禁與狀態配接器
+        function updateUIState(isLoggedIn, username = '') {
+            const navUserInfo = document.getElementById('navUserInfo');
+            if (isLoggedIn) {
+                document.getElementById('currentUsername').innerText = username;
+                navUserInfo.classList.remove('d-none');
+            } else {
+                navUserInfo.classList.add('d-none');
+                navigateTo('login'); // 房卡失效，直接遣返登入頁面
+            }
+        }
+
+        // 3. 會員註冊 (POST /api/auth/register)
+        async function handleRegister() {
+            const username = document.getElementById('regUser').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPwd').value;
+
+            if(!username || !email || !password) { alert('請填寫完整註冊欄位！'); return; }
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            const data = await res.json();
+            alert(data.message);
+
+            if (res.ok) {
+                document.getElementById('regUser').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPwd').value = '';
+                navigateTo('login'); 
+            }
+        }
+
+        // 4. 會員登入 (POST /api/auth/login)
+        async function handleLogin() {
+            const username = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPwd').value;
+
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                updateUIState(true, data.user.username);
+                navigateTo('accounts'); 
+            } else {
+                alert(data.message);
+            }
+        }
+
+        // 5. 獲取專屬數據 (GET /api/accounts - 支援 F5 狀態維持)
+        async function fetchAccountRecords() {
+            const res = await fetch('/api/accounts');
+
+            // 🔒 門禁攔截：後端噴回 401，代表重新整理時房卡已過期或根本沒登入
+            if (res.status === 401) {
+                updateUIState(false);
+                return;
+            }
+
+            const result = await res.json();
+            const tbody = document.getElementById('accountTableBody');
+            tbody.innerHTML = '';
+
+            if (result.success && result.data.length > 0) {
+                // 🟢 狀態鎖定：更新 UI 名字並強制亮出 accounts 區塊，防止 F5 畫面消失
+                updateUIState(true, result.username);
+                const targetPage = document.getElementById('page-accounts');
+                if (targetPage) targetPage.classList.add('active');
+
+                result.data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'align-middle';
+                    tr.innerHTML = `
+                        <td class="fw-bold ps-4">${item.title}</td>
+                        <td class="text-muted">${item.time}</td>
+                        <td><span class="badge ${item.type === 1 ? 'bg-success' : 'bg-danger'}">${item.type === 1 ? '收入' : '支出'}</span></td>
+                        <td class="fw-bold ${item.type === 1 ? 'text-success' : 'text-danger'}">${item.type === 1 ? '+' : '-'} ${Number(item.amount).toLocaleString()} 元</td>
+                        <td class="text-center pe-4">
+                            <button class="btn btn-outline-danger btn-sm" onclick="handleDeleteRecord('${item._id}')">刪除</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                // 💡 即使目前資料庫是空的，重新整理後也要穩定留在列表分頁
+                updateUIState(true, result.username);
+                const targetPage = document.getElementById('page-accounts');
+                if (targetPage) targetPage.classList.add('active');
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">📭 目前尚無帳目紀錄，點選右上方按鈕開工吧！</td></tr>`;
+            }
+        }
+
+        // 6. 新增記帳紀錄 (POST /api/accounts)
+        async function handleCreateRecord() {
+            const title = document.getElementById('itemTitle').value;
+            const time = document.getElementById('itemTime').value;
+            const type = document.getElementById('itemType').value;
+            const amount = document.getElementById('itemAmount').value;
+            const remarks = document.getElementById('itemRemarks').value;
+
+            if(!title || !amount) { alert('請填寫項目名稱與金額！'); return; }
+
+            const res = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, time, type, amount, remarks })
+            });
+
+            if (res.ok) {
+                document.getElementById('itemTitle').value = '';
+                document.getElementById('itemAmount').value = '';
+                document.getElementById('itemRemarks').value = '';
+                navigateTo('accounts'); // 儲存完畢後，驅動路由器自動跳轉回獨立列表頁
+            } else {
+                const data = await res.json();
+                alert(data.message);
+            }
+        }
+
+        // 7. 刪除記帳紀錄 (DELETE /api/accounts/:id)
+        async function handleDeleteRecord(id) {
+            if (!confirm('確定要永久刪除此筆資料庫紀錄嗎？')) return;
+            const res = await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+            if (res.ok) fetchAccountRecords();
+        }
+
+        // 8. 安全登出系統 (POST /api/auth/logout)
+        async function handleLogout() {
+            if (!confirm('確定要註銷目前憑證並登出系統嗎？')) return;
+            const res = await fetch('/api/auth/logout', { method: 'POST' });
+            if (res.ok) updateUIState(false);
+        }
+
+        // 🚀 開機自檢生命週期：一進網頁立刻探路，實現自動登入與 F5 重新整理狀態鎖定
+        fetchAccountRecords();
+    </script>
+</body>
+</html>
